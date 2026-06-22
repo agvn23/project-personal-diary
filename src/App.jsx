@@ -5,13 +5,24 @@ const App = () => {
   const [title, setTitle] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [localData, setLocalData] = useState(JSON.parse(localStorage.getItem("data")) || []);
-  const [userInputs, setUserInputs] = useState({title:"", imageUrl:"", date: new Date().toLocaleDateString });
+  const [error, setError] = useState('');
+  //const [userInputs, setUserInputs] = useState({title:"", imageUrl:"", date: new Date().toLocaleDateString() });
   //const [showMore, setShowMore] = useState(true)
   const submitToLocal = (e) => { 
     e.preventDefault();
-    console.log(title, imageUrl);
-  const localArr=JSON.parse(localStorage.getItem("data"))||[]; 
-    localArr.push({title: title, imageUrl: imageUrl, date: new Date().toLocaleDateString()});
+    if (!title || !imageUrl) {
+      setError("Dont be lazy get a foto.");
+      return;
+    }
+    const today = new Date ().toLocaleDateString();
+    const localArr=JSON.parse(localStorage.getItem("data"))||[]; 
+    const alreadySubmitted = localArr.some((entry) => entry.date === today);
+    if (alreadySubmitted) {
+      setError("Too late, humans are limited to one thought a day!");
+      return;
+    }
+    setError('');
+    localArr.push({title: title, imageUrl: imageUrl, date: today });
     localStorage.setItem("data", JSON.stringify(localArr));
     setLocalData(localArr);
 
@@ -35,6 +46,7 @@ const App = () => {
           placeholder="image url"
         />
         <br />
+        {error && <p className="text-black underline decoration-yellow-300 decoration-double underline-offset-8 mt-2 font-semibold">{error}</p>}
         <button onClick={submitToLocal}
           className="btn mt-4 w-full bg-yellow-500 text-black py-2 px-4 rounded-lg hover:bg-yellow-300">
           Submit
@@ -42,7 +54,7 @@ const App = () => {
       </form>
       <section className='bg-amber-100 rounded-lg '>
         {
-          localData?.map((x, index) => {
+          localData?.slice().reverse().map((x, index) => {
             return (
               <Card key={index} x={x}/>
             );

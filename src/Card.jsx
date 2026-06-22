@@ -3,10 +3,8 @@ import {useState} from 'react'
 const Card = ({x}) => {
         const [showMore, setShowMore] = useState(false)
 return (
-    <div>
-        <div>
-                
-        </div>
+    <div className="card items-center bg-base-100 w-96 shadow-sm border-2 border-solid border-yellow-200 pb-5 pt-6">
+        
         <span>
             {x.title}
         </span>
@@ -16,7 +14,7 @@ return (
             {showMore && (
         <div>
             <span> {x.date} </span>
-            <img src={x.imageUrl} alt="missing" width={150} height={150}/>
+            <img src={x.imageUrl} alt="missing"/>
         </div>
         
     )}
